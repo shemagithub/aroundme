@@ -1,12 +1,13 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@500;600;700;800&display=swap");
 @import "tailwindcss";
 
 
 :root {
-  --forest: #1a3d2e;
-  --mist: #e8f0e9;
-  --leaf: #2d6a4f;
+  --forest: #14261c;
+  --mist: #f3efe6;
+  --leaf: #1f4d38;
   --glow: #52b788;
+  --gold: #d4b483;
   --ink: #0b1a12;
   --glass: rgba(255, 255, 255, 0.18);
   --glass-strong: rgba(255, 255, 255, 0.28);
@@ -14,11 +15,13 @@
 
 @theme inline {
   --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-logo: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-forest: #1a3d2e;
-  --color-mist: #e8f0e9;
-  --color-leaf: #2d6a4f;
+  --color-forest: #14261c;
+  --color-mist: #f3efe6;
+  --color-leaf: #1f4d38;
   --color-glow: #52b788;
+  --color-gold: #d4b483;
   --color-ink: #0b1a12;
 }
 
@@ -95,6 +98,80 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
+/* Stadium / pill CTAs — solid fill, fully rounded ends */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  padding: 0.7rem 1.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.btn-pill:active {
+  transform: scale(0.985);
+}
+
+.btn-pill-primary {
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.btn-pill-primary:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.btn-pill-accent {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.btn-pill-accent:hover {
+  background: #e0c79a;
+  color: var(--ink);
+}
+
+/* Soft content surfaces for editorial layouts */
+.surface-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 1.5rem;
+}
+
+.glass-panel {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.btn-pill-ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.btn-pill-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: white;
+}
+
+.btn-pill-block {
+  width: 100%;
+}
+
 .country-mask {
   mask-image: linear-gradient(
     to bottom,
@@ -130,4 +207,122 @@ button {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Admin panel — theme tokens (light + dark) */
+.admin-root {
+  --admin-bg: #ece7dc;
+  --admin-bg-elevated: #e4ddd0;
+  --admin-card: #ffffff;
+  --admin-soft: #f3efe6;
+  --admin-panel: #e8ecf2;
+  --admin-bubble: #e8ecf2;
+  --admin-bubble-alt: #fff8ec;
+  --admin-ink: #0b1a12;
+  --admin-ink-strong: #07110c;
+  --admin-muted: rgba(11, 26, 18, 0.58);
+  --admin-faint: rgba(11, 26, 18, 0.4);
+  --admin-border: rgba(20, 38, 28, 0.12);
+  --admin-border-strong: rgba(20, 38, 28, 0.2);
+  --admin-sidebar: #0b1a12;
+  --admin-sidebar-text: rgba(243, 239, 230, 0.7);
+  --admin-gold: #d4b483;
+  --admin-chip: #ffffff;
+  --admin-danger-bg: #fef2f2;
+  --admin-danger-text: #b91c1c;
+  --admin-success-bg: #d1fae5;
+  --admin-success-text: #065f46;
+  --admin-warn-bg: #fef3c7;
+  --admin-warn-text: #92400e;
+  --admin-shadow: 0 8px 24px rgba(11, 26, 18, 0.08);
+  color: var(--admin-ink);
+  background: var(--admin-bg);
+  color-scheme: light;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-root[data-theme="dark"] {
+  --admin-bg: #07110c;
+  --admin-bg-elevated: #0b1a12;
+  --admin-card: #12241a;
+  --admin-soft: #183226;
+  --admin-panel: #0f1f17;
+  --admin-bubble: #183226;
+  --admin-bubble-alt: #2a2418;
+  --admin-ink: #f3efe6;
+  --admin-ink-strong: #ffffff;
+  --admin-muted: rgba(243, 239, 230, 0.62);
+  --admin-faint: rgba(243, 239, 230, 0.42);
+  --admin-border: rgba(243, 239, 230, 0.12);
+  --admin-border-strong: rgba(243, 239, 230, 0.22);
+  --admin-sidebar: #050c08;
+  --admin-sidebar-text: rgba(243, 239, 230, 0.68);
+  --admin-gold: #d4b483;
+  --admin-chip: #1a2e24;
+  --admin-danger-bg: rgba(185, 28, 28, 0.2);
+  --admin-danger-text: #fecaca;
+  --admin-success-bg: rgba(6, 95, 70, 0.35);
+  --admin-success-text: #a7f3d0;
+  --admin-warn-bg: rgba(146, 64, 14, 0.35);
+  --admin-warn-text: #fde68a;
+  --admin-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+.admin-root input,
+.admin-root select,
+.admin-root textarea {
+  color: var(--admin-ink);
+  background-color: var(--admin-card);
+  border-color: var(--admin-border);
+}
+
+.admin-root input::placeholder,
+.admin-root textarea::placeholder {
+  color: var(--admin-faint);
+}
+
+.admin-root option {
+  background: var(--admin-card);
+  color: var(--admin-ink);
+}
+
+/* Scenic footer — landscape + link columns */
+.site-footer {
+  box-shadow: inset 0 1px 0 rgba(243, 239, 230, 0.08);
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Season Compass month range */
+.compass-range {
+  appearance: none;
+  height: 0.35rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+}
+
+.compass-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 9999px;
+  background: var(--gold);
+  border: 2px solid #0b1a12;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(212, 180, 131, 0.25);
+}
+
+.compass-range::-moz-range-thumb {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 9999px;
+  background: var(--gold);
+  border: 2px solid #0b1a12;
+  cursor: pointer;
 }

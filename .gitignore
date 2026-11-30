@@ -31,6 +31,10 @@ yarn-error.log*
 # env files
 .env*
 
+# local image uploads (keep folder)
+/public/images/uploads/*
+!/public/images/uploads/.gitkeep
+
 # vercel
 .vercel
 

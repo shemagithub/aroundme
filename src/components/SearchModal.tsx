@@ -5,7 +5,11 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, X } from "lucide-react";
-import { formatUsd, getAllTours } from "@/data/destinations";
+import {
+  formatUsd,
+  getAllTours as staticGetAllTours,
+  type TourWithCountry,
+} from "@/data/destinations";
 
 type SearchModalProps = {
   open: boolean;
@@ -14,7 +18,16 @@ type SearchModalProps = {
 
 export default function SearchModal({ open, onClose }: SearchModalProps) {
   const [query, setQuery] = useState("");
-  const tours = useMemo(() => getAllTours(), []);
+  const [tours, setTours] = useState<TourWithCountry[]>(staticGetAllTours());
+
+  useEffect(() => {
+    fetch("/api/content")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.tours) setTours(data.tours);
+      })
+      .catch(() => undefined);
+  }, []);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

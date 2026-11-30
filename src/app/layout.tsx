@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
+import { brand } from "@/lib/brand";
+import { BrandAssetsProvider } from "@/components/BrandAssetsProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "AroundMe — East Africa Tours",
-    template: "%s · AroundMe",
+    default: `${brand.name} — East Africa Tours`,
+    template: `%s · ${brand.name}`,
   },
-  description:
-    "Book guided journeys across Rwanda, Uganda, and Tanzania. Gorilla treks, safaris, and island escapes with transparent USD pricing.",
-  keywords: [
-    "Rwanda tours",
-    "Uganda safari",
-    "Tanzania Serengeti",
-    "gorilla trekking",
-    "East Africa travel",
-  ],
+  description: brand.description,
+  keywords: [...brand.keywords],
+  applicationName: brand.name,
 };
 
 export default function RootLayout({
@@ -24,7 +20,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <BrandAssetsProvider>{children}</BrandAssetsProvider>
+      </body>
     </html>
   );
 }

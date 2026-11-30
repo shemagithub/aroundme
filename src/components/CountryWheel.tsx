@@ -98,7 +98,7 @@ export default function CountryWheel({
               onClick={() => onSelect(i)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 i === activeIndex
-                  ? "bg-white text-[#0b1a12] shadow-sm"
+                  ? "bg-[var(--mist)] text-[var(--ink)] shadow-sm"
                   : "bg-white/15 text-white/80 active:bg-white/25"
               }`}
             >

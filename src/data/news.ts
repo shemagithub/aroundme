@@ -25,7 +25,7 @@ export const newsArticles: NewsArticle[] = [
     relatedTourId: "rwanda-volcanoes",
     body: [
       "The mist season is one of the most atmospheric windows to trek in Volcanoes National Park. Trails stay green, groups remain small, and trackers know how to pace climbs for first-time visitors.",
-      "Permits should be secured early. AroundMe handles allocation, lodge timing, and briefing so you arrive with clear expectations on fitness, weather layers, and photography rules.",
+      "Permits should be secured early. Peniel-Que Travels handles allocation, lodge timing, and briefing so you arrive with clear expectations on fitness, weather layers, and photography rules.",
       "Most guests pair a gorilla day with a quiet night near Musanze, then continue to Lake Kivu or Akagera if they want lakeside recovery or a classic safari finish.",
     ],
   },
@@ -110,7 +110,7 @@ export const newsArticles: NewsArticle[] = [
     relatedTourId: "tanzania-zanzibar",
     body: [
       "A good Zanzibar finish is simple: spice farm in the morning, Stone Town lanes at lunch, and a dhow sail as the light softens.",
-      "East-coast beaches suit longer swims; the west side shines for sunsets. Your AroundMe desk can match lodge style to the pace you want.",
+      "East-coast beaches suit longer swims; the west side shines for sunsets. Your Peniel-Que Travels desk can match lodge style to the pace you want.",
       "Book beach days after safari or Kilimanjaro so the island feels like recovery, not another checklist.",
     ],
   },

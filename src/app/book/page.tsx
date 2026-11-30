@@ -2,23 +2,50 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
-import { CalendarCheck2, MessageCircle, ShieldCheck } from "lucide-react";
+import { Suspense, useEffect, useState } from "react";
+import { CalendarCheck2, Compass, MessageCircle, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import PageShell from "@/components/PageShell";
 import BookingForm from "@/components/BookingForm";
-import { getTourById } from "@/data/destinations";
+import {
+  getTourById as staticGetTour,
+  type Country,
+  type TourWithCountry,
+} from "@/data/destinations";
+import { monthNames, type CompassCountryId } from "@/data/season-compass";
 
 function BookContent() {
   const params = useSearchParams();
   const tourId = params.get("tour") || "";
-  const selected = tourId ? getTourById(tourId) : undefined;
+  const monthParam = Number(params.get("month") || "");
+  const countryParam = (params.get("country") || "") as CompassCountryId | "";
+  const compassMonth =
+    monthParam >= 1 && monthParam <= 12 ? monthNames[monthParam - 1] : null;
+  const [tours, setTours] = useState<TourWithCountry[]>([]);
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [selected, setSelected] = useState(tourId ? staticGetTour(tourId) : undefined);
+
+  useEffect(() => {
+    fetch("/api/content")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        if (data.tours) {
+          setTours(data.tours);
+          if (tourId) {
+            setSelected(data.tours.find((t: TourWithCountry) => t.id === tourId));
+          }
+        }
+        if (data.countries) setCountries(data.countries);
+      })
+      .catch(() => undefined);
+  }, [tourId]);
 
   return (
     <PageShell
       wide
       title="Book a trip"
-      subtitle="Tell us your dates and preferred tour. No payment now — we confirm availability, permits, and a clear quote first."
+      subtitle="Share your dates and preferred tour with Peniel-Que Travels. No payment now — we confirm availability, permits, and a clear quote first."
     >
       <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
         <motion.aside
@@ -66,6 +93,40 @@ function BookContent() {
             </div>
           )}
 
+          {compassMonth ? (
+            <div className="rounded-[1.5rem] border border-[#d4b483]/35 bg-[#d4b483]/10 p-6">
+              <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d4b483]">
+                <Compass size={13} /> From Season Compass
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-white/80">
+                You’re asking about{" "}
+                <span className="font-semibold text-white">{compassMonth}</span>
+                {countryParam ? (
+                  <>
+                    {" "}
+                    in{" "}
+                    <span className="font-semibold capitalize text-white">
+                      {countryParam}
+                    </span>
+                  </>
+                ) : null}
+                . Mention preferred parks or pace in the notes — we confirm permits
+                against that window.
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6 text-sm text-white/65">
+              Unsure which month fits?{" "}
+              <Link
+                href="/compass"
+                className="font-semibold text-[#d4b483] underline-offset-2 hover:underline"
+              >
+                Open Season Compass
+              </Link>{" "}
+              for wildlife, permits, and trek pace by month.
+            </div>
+          )}
+
           <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6 text-sm text-white/65">
             Prefer to browse first?{" "}
             <Link href="/explore" className="font-semibold text-white underline-offset-2 hover:underline">
@@ -84,7 +145,11 @@ function BookContent() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.06 }}
         >
-          <BookingForm defaultTourId={tourId} />
+          <BookingForm
+            defaultTourId={tourId}
+            countries={countries.length ? countries : undefined}
+            tours={tours.length ? tours : undefined}
+          />
         </motion.div>
       </div>
     </PageShell>

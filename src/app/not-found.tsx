@@ -14,14 +14,11 @@ export default function NotFound() {
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link
           href="/"
-          className="rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-[#0b1a12]"
+          className="btn-pill btn-pill-primary"
         >
           Home
         </Link>
-        <Link
-          href="/book"
-          className="rounded-2xl border border-white/25 px-5 py-3 text-sm font-semibold"
-        >
+        <Link href="/book" className="btn-pill btn-pill-ghost">
           Book a trip
         </Link>
       </div>

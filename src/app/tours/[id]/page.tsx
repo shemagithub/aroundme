@@ -18,14 +18,32 @@ import { motion } from "framer-motion";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import BookingForm from "@/components/BookingForm";
-import { formatUsd, getAllTours, getTourById } from "@/data/destinations";
+import {
+  formatUsd,
+  getAllTours as staticGetAllTours,
+  getTourById as staticGetTour,
+  type TourWithCountry,
+} from "@/data/destinations";
 import { readFavorites, toggleFavoriteId } from "@/lib/favorites";
 
 export default function TourDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const tour = useMemo(() => getTourById(params.id), [params.id]);
+  const [tours, setTours] = useState<TourWithCountry[]>(staticGetAllTours());
+  const tour = useMemo(
+    () => tours.find((t) => t.id === params.id) ?? staticGetTour(params.id),
+    [tours, params.id],
+  );
   const [favorited, setFavorited] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/content")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.tours) setTours(data.tours);
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (!tour) return;
@@ -48,7 +66,7 @@ export default function TourDetailPage() {
     );
   }
 
-  const related = getAllTours()
+  const related = tours
     .filter((t) => t.countryId === tour.countryId && t.id !== tour.id)
     .slice(0, 3);
 
@@ -97,7 +115,7 @@ export default function TourDetailPage() {
                     toggleFavoriteId(tour.id);
                     setFavorited((v) => !v);
                   }}
-                  className="flex h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#0b1a12]"
+                  className="btn-pill btn-pill-primary h-11 gap-2"
                 >
                   <Bookmark className={`h-4 w-4 ${favorited ? "fill-forest text-forest" : ""}`} />
                   {favorited ? "Saved" : "Save"}
@@ -195,7 +213,7 @@ export default function TourDetailPage() {
               </p>
               <Link
                 href={`/book?tour=${tour.id}`}
-                className="mt-4 inline-flex w-full items-center justify-center rounded-2xl bg-white py-3.5 text-sm font-semibold text-[#0b1a12] transition hover:bg-white/90"
+                className="btn-pill btn-pill-primary btn-pill-block mt-4 py-3.5"
               >
                 Book this tour
               </Link>

@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String   @default("Admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Country {
+  id          String   @id
+  name        String
+  tagline     String
+  description String   @db.Text
+  heroImage   String
+  accent      String
+  sortOrder   Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tours       Tour[]
+}
+
+model Tour {
+  id          String   @id
+  countryId   String
+  country     Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  name        String
+  location    String
+  image       String
+  tag         String
+  priceFrom   Int
+  duration    String
+  rating      Float    @default(4.5)
+  reviews     Int      @default(0)
+  difficulty  String
+  bestSeason  String
+  groupSize   String
+  highlights  Json
+  summary     String   @db.Text
+  sortOrder   Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([countryId])
+  @@index([published])
+}
+
+model NewsArticle {
+  id            String   @id
+  title         String
+  excerpt       String   @db.Text
+  country       String
+  date          DateTime
+  tag           String
+  image         String
+  readMinutes   Int      @default(3)
+  relatedTourId String?
+  body          Json
+  published     Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([published])
+  @@index([date])
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  path      String   @unique
+  label     String
+  category  String
+  alt       String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+}
+
+model Setting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+model BookingRequest {
+  id           String    @id @default(cuid())
+  name         String
+  email        String
+  phone        String    @default("")
+  tourId       String
+  tourName     String
+  countryName  String    @default("")
+  guests       Int       @default(1)
+  startDate    DateTime
+  notes        String    @db.Text
+  estimateUsd  Int       @default(0)
+  status       String    @default("new")
+  replySubject String?   @db.Text
+  replyBody    String?   @db.Text
+  repliedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  inbox        InboxMessage?
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+}
+
+model InboxMessage {
+  id           String    @id @default(cuid())
+  name         String
+  email        String
+  subject      String    @default("")
+  destination  String    @default("")
+  body         String    @db.Text
+  source       String    @default("contact")
+  status       String    @default("new")
+  starred      Boolean   @default(false)
+  bookingId    String?   @unique
+  booking      BookingRequest? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  replySubject String?   @db.Text
+  replyBody    String?   @db.Text
+  repliedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([source])
+  @@index([starred])
+}

@@ -2,19 +2,36 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
-import { countries, formatUsd, getAllTours } from "@/data/destinations";
+import {
+  countries as staticCountries,
+  formatUsd,
+  getAllTours as staticGetAllTours,
+  type Country,
+  type TourWithCountry,
+} from "@/data/destinations";
 
 type BookingFormProps = {
   defaultTourId?: string;
   compact?: boolean;
+  countries?: Country[];
+  tours?: TourWithCountry[];
 };
 
 export default function BookingForm({
   defaultTourId = "",
   compact = false,
+  countries: countriesProp,
+  tours: toursProp,
 }: BookingFormProps) {
-  const tours = useMemo(() => getAllTours(), []);
+  const [countries, setCountries] = useState<Country[]>(
+    countriesProp || staticCountries,
+  );
+  const [tours, setTours] = useState<TourWithCountry[]>(
+    toursProp || staticGetAllTours(),
+  );
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -27,12 +44,60 @@ export default function BookingForm({
     if (defaultTourId) setTourId(defaultTourId);
   }, [defaultTourId]);
 
-  const selected = tours.find((t) => t.id === tourId);
+  useEffect(() => {
+    if (countriesProp && toursProp) {
+      setCountries(countriesProp);
+      setTours(toursProp);
+      return;
+    }
+    fetch("/api/content")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        if (Array.isArray(data.countries)) setCountries(data.countries);
+        if (Array.isArray(data.tours)) setTours(data.tours);
+      })
+      .catch(() => undefined);
+  }, [countriesProp, toursProp]);
+
+  const selected = useMemo(() => tours.find((t) => t.id === tourId), [tours, tourId]);
   const estimate = selected ? selected.priceFrom * guests : 0;
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSent(true);
+    setError(null);
+    setSubmitting(true);
+    try {
+      const countryName =
+        selected?.countryName ||
+        countries.find((c) => c.tours.some((t) => t.id === tourId))?.name ||
+        "";
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          tourId,
+          tourName: selected?.name || tourId,
+          countryName,
+          guests,
+          startDate,
+          notes,
+          estimateUsd: estimate,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error((data as { error?: string }).error || "Could not send request");
+      }
+      setSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send request");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (sent) {
@@ -43,14 +108,14 @@ export default function BookingForm({
           Booking request sent
         </h3>
         <p className="mx-auto mt-2 max-w-md text-sm text-white/70">
-          Thanks{name ? `, ${name}` : ""}. Our desk will confirm availability and reply within one
-          business day
+          Thanks{name ? `, ${name}` : ""}. The Peniel-Que Travels desk will confirm availability and
+          reply within one business day
           {selected ? ` about ${selected.name}` : ""}.
         </p>
         <button
           type="button"
           onClick={() => setSent(false)}
-          className="mt-6 rounded-2xl border border-white/20 px-5 py-3 text-sm font-semibold transition hover:bg-white/10"
+          className="btn-pill btn-pill-ghost mt-6"
         >
           Send another request
         </button>
@@ -167,11 +232,18 @@ export default function BookingForm({
         </div>
       )}
 
+      {error ? (
+        <p className="mt-4 rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-100">
+          {error}
+        </p>
+      ) : null}
+
       <button
         type="submit"
-        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm font-semibold text-[#0b1a12] transition hover:bg-white/90"
+        disabled={submitting}
+        className="btn-pill btn-pill-primary btn-pill-block mt-5 py-3.5 disabled:opacity-60"
       >
-        Request to book
+        {submitting ? "Sending…" : "Request to book"}
         <Send className="h-4 w-4" />
       </button>
       <p className="mt-3 text-center text-xs text-white/45">

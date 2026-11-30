@@ -3,13 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Clock3, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { getArticleById, newsArticles } from "@/data/news";
-import { formatUsd, getTourById } from "@/data/destinations";
+import {
+  getArticleById,
+  newsArticles as staticNews,
+  type NewsArticle,
+} from "@/data/news";
+import {
+  formatUsd,
+  getTourById as staticGetTour,
+  type TourWithCountry,
+} from "@/data/destinations";
+import { parseBlogBody } from "@/lib/blog-body";
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString("en-GB", {
@@ -21,11 +30,28 @@ function formatDate(value: string) {
 
 export default function ArticlePage() {
   const params = useParams<{ id: string }>();
-  const article = useMemo(() => getArticleById(params.id), [params.id]);
+  const [articles, setArticles] = useState<NewsArticle[]>(staticNews);
+  const [tours, setTours] = useState<TourWithCountry[]>([]);
+
+  useEffect(() => {
+    fetch("/api/content")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.news) setArticles(data.news);
+        if (data?.tours) setTours(data.tours);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  const article = useMemo(
+    () => articles.find((a) => a.id === params.id) ?? getArticleById(params.id),
+    [articles, params.id],
+  );
   const relatedTour = article?.relatedTourId
-    ? getTourById(article.relatedTourId)
+    ? tours.find((t) => t.id === article.relatedTourId) ||
+      staticGetTour(article.relatedTourId)
     : undefined;
-  const moreStories = newsArticles
+  const moreStories = articles
     .filter((item) => item.id !== article?.id)
     .slice(0, 3);
 
@@ -100,9 +126,50 @@ export default function ArticlePage() {
           </div>
 
           <div className="mt-8 space-y-5 text-[15px] leading-relaxed text-white/80 md:text-base">
-            {article.body.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-            ))}
+            {parseBlogBody(article.body).map((block, index) => {
+              if (block.type === "heading") {
+                return (
+                  <h2
+                    key={`h-${index}`}
+                    className="font-[family-name:var(--font-display)] text-2xl font-semibold text-white md:text-3xl"
+                  >
+                    {block.text}
+                  </h2>
+                );
+              }
+              if (block.type === "image") {
+                return (
+                  <figure
+                    key={`img-${index}`}
+                    className="overflow-hidden rounded-[1.5rem] border border-white/10"
+                  >
+                    <div className="relative h-56 w-full sm:h-72 md:h-80">
+                      <Image
+                        src={block.src}
+                        alt={block.alt}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 896px) 100vw, 896px"
+                      />
+                    </div>
+                    {block.alt ? (
+                      <figcaption className="bg-white/5 px-4 py-2.5 text-xs text-white/50">
+                        {block.alt}
+                      </figcaption>
+                    ) : null}
+                  </figure>
+                );
+              }
+              return (
+                <p key={`p-${index}`}>
+                  {block.text.split(/(\*\*[^*]+\*\*)/g).map((part, j) => {
+                    const bold = part.match(/^\*\*([^*]+)\*\*$/);
+                    if (bold) return <strong key={j}>{bold[1]}</strong>;
+                    return <span key={j}>{part}</span>;
+                  })}
+                </p>
+              );
+            })}
           </div>
         </motion.article>
 
@@ -136,13 +203,13 @@ export default function ArticlePage() {
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
                     href={`/book?tour=${relatedTour.id}`}
-                    className="rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-[#0b1a12] transition hover:bg-white/90"
+                    className="btn-pill btn-pill-primary"
                   >
                     Book this trip
                   </Link>
                   <Link
                     href={`/tours/${relatedTour.id}`}
-                    className="inline-flex items-center gap-1 rounded-2xl border border-white/20 px-5 py-3 text-sm font-semibold transition hover:bg-white/10"
+                    className="btn-pill btn-pill-ghost"
                   >
                     Tour details
                     <ArrowRight className="h-4 w-4" />

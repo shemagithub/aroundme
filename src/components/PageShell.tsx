@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { brand } from "@/lib/brand";
 
 type PageShellProps = {
   title: string;
@@ -37,7 +38,7 @@ export default function PageShell({
           className="mb-8 max-w-3xl md:mb-12"
         >
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/45">
-            AroundMe
+            {brand.name}
           </p>
           <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight md:text-6xl">
             {title}

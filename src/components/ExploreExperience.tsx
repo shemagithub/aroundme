@@ -5,14 +5,19 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, X } from "lucide-react";
-import { countries, formatUsd } from "@/data/destinations";
+import { formatUsd, type Country } from "@/data/destinations";
 import Header from "@/components/Header";
 import CountryWheel from "@/components/CountryWheel";
 import TourCards from "@/components/TourCards";
 import TourDetailCard from "@/components/TourDetailCard";
+import { brand } from "@/lib/brand";
 import { readFavorites, toggleFavoriteId } from "@/lib/favorites";
 
-export default function ExploreExperience() {
+export default function ExploreExperience({
+  countries,
+}: {
+  countries: Country[];
+}) {
   const [countryIndex, setCountryIndex] = useState(0);
   const [tourIndex, setTourIndex] = useState(0);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
@@ -20,8 +25,9 @@ export default function ExploreExperience() {
   const [detailOpen, setDetailOpen] = useState(false);
   const wheelLock = useRef(false);
 
-  const country = countries[countryIndex];
-  const activeTour = country.tours[tourIndex % country.tours.length];
+  const safeCountries = countries.length ? countries : [];
+  const country = safeCountries[countryIndex] ?? safeCountries[0];
+  const activeTour = country?.tours[tourIndex % Math.max(country?.tours.length || 1, 1)];
 
   useEffect(() => {
     setFavorites(new Set(readFavorites()));
@@ -33,22 +39,24 @@ export default function ExploreExperience() {
   }, []);
 
   const nextCountry = useCallback(() => {
-    setCountryIndex((i) => (i + 1) % countries.length);
+    setCountryIndex((i) => (i + 1) % safeCountries.length);
     setTourIndex(0);
-  }, []);
+  }, [safeCountries.length]);
 
   const prevCountry = useCallback(() => {
-    setCountryIndex((i) => (i - 1 + countries.length) % countries.length);
+    setCountryIndex((i) => (i - 1 + safeCountries.length) % safeCountries.length);
     setTourIndex(0);
-  }, []);
+  }, [safeCountries.length]);
+
+  const tourCount = country?.tours.length || 1;
 
   const nextTour = useCallback(() => {
-    setTourIndex((i) => (i + 1) % country.tours.length);
-  }, [country.tours.length]);
+    setTourIndex((i) => (i + 1) % tourCount);
+  }, [tourCount]);
 
   const prevTour = useCallback(() => {
-    setTourIndex((i) => (i - 1 + country.tours.length) % country.tours.length);
-  }, [country.tours.length]);
+    setTourIndex((i) => (i - 1 + tourCount) % tourCount);
+  }, [tourCount]);
 
   const toggleFavorite = useCallback((id: string) => {
     setFavorites(new Set(toggleFavoriteId(id)));
@@ -115,6 +123,14 @@ export default function ExploreExperience() {
     };
   }, [detailOpen, panelOpen]);
 
+  if (!country || !activeTour) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-ink text-white">
+        <p className="text-white/60">No destinations published yet.</p>
+      </main>
+    );
+  }
+
   return (
     <main className="home-lock relative w-full cursor-default text-white">
       <AnimatePresence mode="wait">
@@ -158,6 +174,15 @@ export default function ExploreExperience() {
           className="flex max-w-xl flex-col gap-4 sm:gap-6 md:gap-8 lg:pb-6"
           data-country-zone="true"
         >
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#d4b483] md:text-xs"
+          >
+            {brand.tagline}
+          </motion.p>
+
           <CountryWheel
             countries={countries}
             activeIndex={countryIndex}
@@ -184,22 +209,14 @@ export default function ExploreExperience() {
                 <button
                   type="button"
                   onClick={() => setDetailOpen(true)}
-                  className="group inline-flex cursor-pointer items-center gap-3 rounded-2xl px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:brightness-110"
-                  style={{
-                    background: `color-mix(in oklab, ${country.accent} 72%, transparent)`,
-                    backdropFilter: "blur(12px)",
-                    border: "1px solid rgba(255,255,255,0.25)",
-                  }}
+                  className="btn-pill btn-pill-primary cursor-pointer gap-3"
                 >
                   Explore tour
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition group-hover:translate-x-0.5">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink/10 transition group-hover:translate-x-0.5">
                     <ArrowRight className="h-4 w-4" />
                   </span>
                 </button>
-                <Link
-                  href="/explore"
-                  className="cursor-pointer rounded-2xl border border-white/25 px-5 py-3 text-sm font-semibold text-white/90 transition hover:bg-white/10"
-                >
+                <Link href="/explore" className="btn-pill btn-pill-ghost cursor-pointer">
                   Compare all
                 </Link>
               </div>
@@ -285,9 +302,9 @@ export default function ExploreExperience() {
                         goCountry(i);
                         setPanelOpen(false);
                       }}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-2xl px-4 py-3 text-left transition ${
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-full px-4 py-3 text-left transition ${
                         i === countryIndex
-                          ? "bg-white text-[#0b1a12]"
+                          ? "bg-[var(--mist)] text-[var(--ink)]"
                           : "bg-white/5 hover:bg-white/10"
                       }`}
                     >

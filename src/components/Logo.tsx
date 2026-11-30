@@ -1,84 +1,103 @@
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
+import { brand } from "@/lib/brand";
+import { useBrandAssets } from "@/components/BrandAssetsProvider";
+import { DEFAULT_LOGO_ON_DARK } from "@/lib/brand-assets";
 
 type LogoProps = {
   /** Pass `null` for a non-clickable mark */
   href?: string | null;
   size?: "sm" | "md" | "lg";
   showWordmark?: boolean;
+  /** Compact header mark vs full stacked lockup */
+  variant?: "mark" | "stacked";
+  /** Use light-background logo variant when true */
+  onLight?: boolean;
   className?: string;
 };
 
+/** Navbar uses icon mark only (Africa + crown + path). Text sits beside it. */
 const sizes = {
-  sm: { mark: 30, text: "text-[15px]", gap: "gap-2" },
-  md: { mark: 38, text: "text-lg md:text-xl", gap: "gap-2.5" },
-  lg: { mark: 46, text: "text-2xl", gap: "gap-3" },
+  sm: { markW: 34, markH: 44, title: "text-[12px]", sub: "text-[8px]", gap: "gap-2" },
+  md: { markW: 40, markH: 52, title: "text-[13px] md:text-[14px]", sub: "text-[8px] md:text-[9px]", gap: "gap-2.5" },
+  lg: { markW: 48, markH: 62, title: "text-[16px]", sub: "text-[10px]", gap: "gap-3" },
 } as const;
-
-function LogoMark({ size }: { size: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 48 48"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-      className="shrink-0 transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105"
-    >
-      {/* Solid casual badge */}
-      <circle cx="24" cy="24" r="23" fill="#1a3d2e" />
-      <circle cx="24" cy="24" r="23" stroke="rgba(255,255,255,0.35)" strokeWidth="1.25" />
-      {/* Soft inner wash */}
-      <circle cx="24" cy="24" r="18.5" fill="#2d6a4f" opacity="0.55" />
-      {/* Orbit = “Around” */}
-      <ellipse
-        cx="24"
-        cy="24"
-        rx="13.5"
-        ry="8.5"
-        stroke="#e8f0e9"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeDasharray="4 3.5"
-        transform="rotate(-20 24 24)"
-        opacity="0.9"
-      />
-      {/* Location pin */}
-      <path
-        d="M24 12.8c-3.55 0-6.4 2.82-6.4 6.3 0 4.85 6.4 12.1 6.4 12.1s6.4-7.25 6.4-12.1c0-3.48-2.85-6.3-6.4-6.3z"
-        fill="#52b788"
-      />
-      <path
-        d="M24 12.8c-3.55 0-6.4 2.82-6.4 6.3 0 4.85 6.4 12.1 6.4 12.1s6.4-7.25 6.4-12.1c0-3.48-2.85-6.3-6.4-6.3z"
-        stroke="#e8f0e9"
-        strokeWidth="1"
-        opacity="0.35"
-      />
-      <circle cx="24" cy="19" r="2.6" fill="white" />
-      {/* Path crumbs */}
-      <circle cx="35" cy="29" r="1.55" fill="white" />
-      <circle cx="12.8" cy="30.2" r="1.2" fill="rgba(255,255,255,0.7)" />
-    </svg>
-  );
-}
 
 export default function Logo({
   href = "/",
   size = "md",
   showWordmark = true,
+  variant = "mark",
+  onLight = false,
   className = "",
 }: LogoProps) {
+  const assets = useBrandAssets();
+  const markSrc = onLight
+    ? assets.logoOnLight || DEFAULT_LOGO_ON_DARK
+    : assets.logoOnDark || DEFAULT_LOGO_ON_DARK;
   const s = sizes[size];
+
+  if (variant === "stacked") {
+    const stacked = (
+      <span className={`group inline-flex flex-col items-start ${className}`}>
+        <Image
+          src={markSrc}
+          alt=""
+          width={464}
+          height={603}
+          className="w-[72px] object-contain md:w-[88px]"
+          style={{ height: "auto" }}
+          priority={size === "lg"}
+          unoptimized={markSrc.startsWith("/images/uploads/")}
+        />
+        <span className="mt-3 flex flex-col">
+          <span className="font-[family-name:var(--font-logo)] text-[13px] font-semibold uppercase tracking-[0.28em] text-white">
+            Peniel-Que
+          </span>
+          <span className="mt-0.5 font-[family-name:var(--font-logo)] text-2xl font-semibold uppercase tracking-[0.18em] text-white">
+            Travels
+          </span>
+          <span className="mt-2 max-w-[16rem] font-[family-name:var(--font-logo)] text-[12px] italic leading-snug text-[#d4b483]">
+            {brand.tagline}
+          </span>
+        </span>
+      </span>
+    );
+
+    if (href === null) return stacked;
+    return (
+      <Link href={href} aria-label={`${brand.name} home`} className="inline-flex">
+        {stacked}
+      </Link>
+    );
+  }
 
   const content = (
     <span className={`group inline-flex items-center ${s.gap} ${className}`}>
-      <LogoMark size={s.mark} />
+      <Image
+        src={markSrc}
+        alt=""
+        width={464}
+        height={603}
+        className="shrink-0 object-contain object-left transition-transform duration-300 group-hover:scale-[1.03]"
+        style={{ width: s.markW, height: "auto" }}
+        priority
+        unoptimized={markSrc.startsWith("/images/uploads/")}
+      />
       {showWordmark && (
-        <span
-          className={`select-none font-[family-name:var(--font-display)] font-semibold tracking-tight text-white ${s.text}`}
-        >
-          Around
-          <span className="font-extrabold text-[#52b788]">Me</span>
+        <span className="flex min-w-0 flex-col justify-center leading-none">
+          <span
+            className={`select-none font-[family-name:var(--font-logo)] font-semibold uppercase tracking-[0.16em] text-white ${s.title}`}
+          >
+            Peniel<span className="text-[#d4b483]">-Que</span>
+          </span>
+          <span
+            className={`mt-1 select-none font-[family-name:var(--font-logo)] font-medium uppercase tracking-[0.32em] text-white/70 ${s.sub}`}
+          >
+            Travels
+          </span>
         </span>
       )}
     </span>
@@ -86,7 +105,7 @@ export default function Logo({
 
   if (href === null) {
     return (
-      <span className="inline-flex shrink-0" aria-label="AroundMe">
+      <span className="inline-flex shrink-0" aria-label={brand.name}>
         {content}
       </span>
     );
@@ -95,8 +114,8 @@ export default function Logo({
   return (
     <Link
       href={href}
-      aria-label="AroundMe home"
-      className="inline-flex shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+      aria-label={`${brand.name} home`}
+      className="inline-flex shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#d4b483]/55"
     >
       {content}
     </Link>

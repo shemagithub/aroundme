@@ -139,8 +139,7 @@ export default function TourDetailCard({
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <Link
             href={`/book?tour=${tour.id}`}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm font-bold text-[#0b1a12] shadow-lg shadow-black/20 transition hover:bg-[#e8f0e9] active:scale-[0.99]"
-            style={{ color: "#0b1a12", backgroundColor: "#ffffff" }}
+            className="btn-pill btn-pill-primary flex-1 py-3.5 font-bold"
           >
             Book this tour
             <ArrowRight className="h-4 w-4" />
@@ -148,17 +147,17 @@ export default function TourDetailCard({
           <div className="flex gap-2.5">
             <Link
               href={`/tours/${tour.id}`}
-              className="inline-flex flex-1 items-center justify-center rounded-2xl border border-white/25 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10 sm:flex-none"
+              className="btn-pill btn-pill-ghost flex-1 py-3.5 sm:flex-none"
             >
               Full details
             </Link>
             <button
               type="button"
               onClick={onToggleFavorite}
-              className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3.5 text-sm font-semibold transition sm:min-w-[7.5rem] ${
+              className={`btn-pill py-3.5 sm:min-w-[7.5rem] ${
                 favorited
                   ? "border-[#52b788]/40 bg-[#52b788]/15 text-[#9ae6bf]"
-                  : "border-white/25 text-white hover:bg-white/10"
+                  : "btn-pill-ghost"
               }`}
             >
               <Bookmark className={`h-4 w-4 ${favorited ? "fill-current" : ""}`} />
